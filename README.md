@@ -28,7 +28,7 @@ el hash del wheel en `uv.lock`.
 ```toml
 [project.optional-dependencies]
 dev = [
-  "openapi-contract-toolkit @ https://github.com/antoniovho/openapi-contract-toolkit/releases/download/v0.1.0/openapi_contract_toolkit-0.1.0-py3-none-any.whl",
+  "openapi-contract-toolkit @ https://github.com/antoniovho/openapi-contract-toolkit/releases/download/v0.2.0/openapi_contract_toolkit-0.2.0-py3-none-any.whl",
 ]
 ```
 
@@ -55,7 +55,7 @@ qué asset de Release descargar; cada generador referencia uno de esos contratos
 ```toml
 [tool.openapi-contracts]
 generator-command = "npx --yes @openapitools/openapi-generator-cli@2.41.0"
-generator-version = "7.25.0"
+generator-version = "7.27.0"
 
 [tool.openapi-contracts.contracts.test-service]
 version = "0.1.1"
@@ -89,31 +89,6 @@ package-name = "catalog_client"
 sourceFolder = ""
 ```
 
-`template-profile = "python-fastapi-http"` aplica la plantilla genérica incluida
-en el toolkit para que FastAPI convierta correctamente cualquier parámetro HTTP
-que recibe como texto. Usa el tipo ya resuelto por OpenAPI Generator, por lo
-que cubre enteros, números, booleanos, enums, UUID, fechas y listas sin una
-tabla de tipos ni plantillas por proyecto. Mantiene la validación estricta de
-los cuerpos JSON. También declara en el decorador de FastAPI el código de la
-respuesta primaria `2xx` del contrato, evitando que respuestas `201` o `202`
-se envíen erróneamente como `200`. Para este perfil, la primera respuesta
-declarada en `responses` debe ser esa respuesta primaria de éxito (`2xx`): el
-generador utiliza su código como `status_code`. Las respuestas de error deben
-declararse después. Aunque los ficheros YAML preservan ese orden, OpenAPI
-modela `responses` como un mapa; por tanto, es una convención del perfil de
-generación y no una semántica del estándar. Es exclusivo con `template-dir`,
-que continúa disponible para personalizaciones específicas y se resuelve
-respecto al `pyproject.toml`.
-
-El perfil genera los modelos `oneOf` como `RootModel` de Pydantic v2:
-FastAPI valida y serializa directamente el JSON del contrato, sin exponer
-`actual_instance` ni metadatos internos. Se exige exactamente una variante,
-incluidas uniones sin discriminador; el esquema conserva `oneOf` y sus
-referencias de discriminador. Los métodos `from_dict`, `from_json`, `to_dict`
-y `to_json`, y la propiedad `actual_instance`, siguen disponibles. Para
-construcción directa se usa el valor posicional o `root=`, no
-`actual_instance=`.
-
 `repository`, `tag` y `artifact` forman la URL de descarga. Para el contrato
 `test-service` anterior, el toolkit descarga:
 
@@ -131,14 +106,9 @@ carpeta fuente adicional.
 
 ## Generar Un Servidor
 
-Primero descarga y verifica el contrato fijado. Después genera el servidor:
-```bash
-rm -rf generated/test_service_server
-uv run --no-sync generate-source --rest-server --api test-service-server
-uv sync --extra dev
-```
+Desde la raíz del proyecto consumidor, primero descarga y verifica el contrato
+fijado; después genera el servidor configurado:
 
-o
 ```bash
 uv run contract-sync test-service
 uv run generate-source --rest-server --api test-service-server
@@ -146,10 +116,15 @@ uv run generate-source --rest-server --api test-service-server
 
 El argumento de `--api` es el último componente de la sección TOML:
 `[tool.openapi-contracts.generators.rest.server.test-service-server]`.
+El proyecto generado queda en `generated/test_service_server`; consulta su
+README y configuración para integrarlo o ejecutarlo.
 
 El generador vuelve a comprobar el SHA-256 del contrato local. No descarga
 implícitamente para que sincronización y generación puedan revisarse por
 separado.
+
+Para regenerar desde cero, elimina manualmente el directorio de salida solo si
+has revisado que no contiene cambios que necesites conservar.
 
 ## Generar Un Cliente
 
@@ -162,6 +137,34 @@ uv run generate-source --rest-client --api catalog-client
 
 Puedes configurar varios servidores y clientes para el mismo contrato, cada
 uno con su propio nombre, generador, paquete y directorio de salida.
+
+## Perfil FastAPI Incluido
+
+`template-profile = "python-fastapi-http"` aplica la plantilla genérica incluida
+en el toolkit para que FastAPI convierta correctamente cualquier parámetro HTTP
+que recibe como texto. Usa el tipo ya resuelto por OpenAPI Generator, por lo
+que cubre enteros, números, booleanos, enums, UUID, fechas y listas sin una
+tabla de tipos ni plantillas por proyecto. Mantiene la validación estricta de
+los cuerpos JSON. También declara en el decorador de FastAPI el código de la
+respuesta primaria `2xx` del contrato, evitando que respuestas `201` o `202`
+se envíen erróneamente como `200`.
+
+Para este perfil, la primera respuesta declarada en `responses` debe ser la
+respuesta primaria de éxito (`2xx`): el generador utiliza su código como
+`status_code`. Las respuestas de error deben declararse después. Aunque los
+ficheros YAML preservan ese orden, OpenAPI modela `responses` como un mapa; por
+tanto, es una convención del perfil de generación y no una semántica del
+estándar. El perfil es exclusivo con `template-dir`, que continúa disponible
+para personalizaciones específicas y se resuelve respecto al `pyproject.toml`.
+
+El perfil genera los modelos `oneOf` como `RootModel` de Pydantic v2: FastAPI
+valida y serializa directamente el JSON del contrato, sin exponer
+`actual_instance` ni metadatos internos. Se exige exactamente una variante,
+incluidas uniones sin discriminador; el esquema conserva `oneOf` y sus
+referencias de discriminador. Los métodos `from_dict`, `from_json`, `to_dict`
+y `to_json`, y la propiedad `actual_instance`, siguen disponibles. Para
+construcción directa se usa el valor posicional o `root=`, no
+`actual_instance=`.
 
 ## Actualizar Un Contrato
 
@@ -193,7 +196,7 @@ versión del motor de OpenAPI Generator. El toolkit exporta ese valor como
 ```toml
 [tool.openapi-contracts]
 generator-command = "npx --yes @openapitools/openapi-generator-cli@2.41.0"
-generator-version = "7.25.0"
+generator-version = "7.27.0"
 ```
 
 Mantén estos valores en control de versiones y no declares una versión distinta
