@@ -1,0 +1,37 @@
+- name: kind/feature
+  color: "0E8A16"
+  description: "New functionality"
+- name: kind/bug
+  color: "D73A4A"
+  description: "Bug or defect"
+- name: kind/improvement
+  color: "1D76DB"
+  description: "Technical or usability improvement"
+- name: kind/release
+  color: "5319E7"
+  description: "Package release change"
+- name: kind/security
+  color: "B60205"
+  description: "Security-related change"
+- name: kind/documentation
+  color: "0075CA"
+  description: "Documentation change"
+- name: dependencies
+  color: "0366D6"
+  description: "Dependency update"
+- name: area/contracts
+  color: "0052CC"
+  description: "OpenAPI contract processing"
+- name: area/generator
+  color: "5319E7"
+  description: "Generated-code templates or generation behavior"
+- name: area/testing
+  color: "FBCA04"
+  description: "Tests and fixtures"
+- name: area/ci
+  color: "24292E"
+  description: "GitHub Actions or repository automation"
+- name: area/release
+  color: "C2E0C6"
+  description: "Packaging or release process"
+
