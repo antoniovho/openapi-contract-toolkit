@@ -105,6 +105,15 @@ generación y no una semántica del estándar. Es exclusivo con `template-dir`,
 que continúa disponible para personalizaciones específicas y se resuelve
 respecto al `pyproject.toml`.
 
+El perfil genera los modelos `oneOf` como `RootModel` de Pydantic v2:
+FastAPI valida y serializa directamente el JSON del contrato, sin exponer
+`actual_instance` ni metadatos internos. Se exige exactamente una variante,
+incluidas uniones sin discriminador; el esquema conserva `oneOf` y sus
+referencias de discriminador. Los métodos `from_dict`, `from_json`, `to_dict`
+y `to_json`, y la propiedad `actual_instance`, siguen disponibles. Para
+construcción directa se usa el valor posicional o `root=`, no
+`actual_instance=`.
+
 `repository`, `tag` y `artifact` forman la URL de descarga. Para el contrato
 `test-service` anterior, el toolkit descarga:
 
@@ -200,9 +209,22 @@ El repositorio fija Python `3.12.12` y `uv 0.10.6` en `.tool-versions`. Con
 
 ```bash
 asdf install
-uv sync --locked
+uv sync --locked --extra test
 uv run python -m unittest discover -s tests -v
 ```
+
+Las regresiones de generación real requieren Java y el JAR de OpenAPI Generator
+`7.27.0`. CI lo descarga de Maven Central y ejecuta estas pruebas sin mocks del
+generador:
+
+```bash
+OPENAPI_GENERATOR_JAR=/ruta/openapi-generator-cli-7.27.0.jar \
+  uv run --no-sync python -m unittest discover -s tests/integration -v
+```
+
+Verifican modelos y routers FastAPI generados: JSON `oneOf`, aliases,
+discriminadores, rechazo de variantes inválidas o ambiguas, tipos escalares,
+`null`, asignación validada y presencia de campos PATCH.
 
 Cada Release publica un wheel, un sdist y `SHA256SUMS`. Los proyectos
 consumidores deben fijar una URL de wheel de Release concreta, actualizar el

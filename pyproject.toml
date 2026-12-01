@@ -12,6 +12,13 @@ dependencies = [
     "tomlkit>=0.13,<1.0",
 ]
 
+[project.optional-dependencies]
+test = [
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "pydantic>=2.10,<3",
+]
+
 [project.scripts]
 contract-sync = "tools.openapi_contracts.cli:contract_sync_main"
 contract-update = "tools.openapi_contracts.cli:contract_update_main"

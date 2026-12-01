@@ -17,6 +17,15 @@ jobs:
         with:
           version: "0.10.6"
       - name: Install dependencies
-        run: uv sync --locked --no-build --no-install-project
+        run: uv sync --locked --extra test --no-build --no-install-project
       - name: Run unit tests
         run: uv run --no-sync --no-build python -m unittest discover -s tests -v
+      - name: Download pinned OpenAPI Generator
+        run: >-
+          curl --fail --location --retry 3 --max-time 120
+          --output "$RUNNER_TEMP/openapi-generator-cli.jar"
+          https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.27.0/openapi-generator-cli-7.27.0.jar
+      - name: Test generated FastAPI oneOf models and routes
+        env:
+          OPENAPI_GENERATOR_JAR: ${{ runner.temp }}/openapi-generator-cli.jar
+        run: uv run --no-sync --no-build python -m unittest discover -s tests/integration -v
