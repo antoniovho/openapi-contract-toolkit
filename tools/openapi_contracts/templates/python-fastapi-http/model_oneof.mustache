@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import pprint
+from typing import Any, ClassVar, ForwardRef, Union
+
+from pydantic import ConfigDict, RootModel, TypeAdapter, ValidationError, model_validator
+from pydantic_core import to_json
+{{#vendorExtensions.x-py-datetime-imports}}{{#-first}}from datetime import{{/-first}} {{{.}}}{{^-last}},{{/-last}}{{/vendorExtensions.x-py-datetime-imports}}
+{{#vendorExtensions.x-py-typing-imports}}{{#-first}}from typing import{{/-first}} {{{.}}}{{^-last}},{{/-last}}{{/vendorExtensions.x-py-typing-imports}}
+{{#vendorExtensions.x-py-other-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-other-imports}}
+{{#vendorExtensions.x-py-model-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-model-imports}}
+
+
+class {{classname}}(RootModel[Union[{{#oneOf}}"{{{.}}}"{{^-last}}, {{/-last}}{{/oneOf}}{{#isNullable}}, None{{/isNullable}}]]):
+    """{{{description}}}{{^description}}{{{classname}}}{{/description}}"""
+
+    model_config = ConfigDict(validate_assignment=True)
+    one_of_schemas: ClassVar[tuple[str, ...]] = ({{#oneOf}}"{{{.}}}", {{/oneOf}})
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_oneof(cls, value: Any) -> Any:
+{{#isNullable}}
+        if value is None:
+            return None
+{{/isNullable}}
+        matches = []
+        for alternative in cls.one_of_schemas:
+            try:
+                adapter = TypeAdapter(ForwardRef(alternative))
+                strict = True if adapter.core_schema["type"] in {"int", "float", "str", "bool"} else None
+                matches.append(adapter.validate_python(value, strict=strict))
+            except ValidationError:
+                continue
+        if len(matches) != 1:
+            raise ValueError(f"Expected exactly one matching schema for {cls.__name__}; found {len(matches)}")
+        return matches[0]
+
+    @property
+    def actual_instance(self) -> Any:
+        return self.root
+
+    @actual_instance.setter
+    def actual_instance(self, value: Any) -> None:
+        self.root = value
+
+    @classmethod
+    def from_dict(cls, obj: Any) -> {{classname}}:
+        return cls.model_validate(obj)
+
+    @classmethod
+    def from_json(cls, json_str: str) -> {{classname}}:
+        return cls.model_validate_json(json_str)
+
+    def to_dict(self) -> Any:
+        if hasattr(self.root, "to_dict"):
+            return self.root.to_dict()
+        return self.model_dump(by_alias=True, exclude_none=True)
+
+    def to_json(self) -> str:
+        return to_json(self.to_dict()).decode()
+
+    def to_str(self) -> str:
+        return pprint.pformat(self.to_dict())
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema: Any, handler: Any) -> dict[str, Any]:
+        schema = handler(core_schema)
+        if "anyOf" in schema:
+            schema["oneOf"] = schema.pop("anyOf")
+        elif "oneOf" not in schema:
+            schema = {"title": cls.__name__, "oneOf": [schema]}
+{{#discriminator}}
+        references = dict(zip(cls.one_of_schemas, schema.get("oneOf", [])))
+        schema["discriminator"] = {
+            "propertyName": "{{{propertyBaseName}}}",
+            "mapping": {
+{{#mappedModels}}
+                "{{{mappingName}}}": references["{{{modelName}}}"]["$ref"],
+{{/mappedModels}}
+            },
+        }
+{{/discriminator}}
+        return schema
+
+{{#vendorExtensions.x-py-postponed-model-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-postponed-model-imports}}
+{{#vendorExtensions.x-py-postponed-model-imports.size}}
+{{classname}}.model_rebuild()
+{{/vendorExtensions.x-py-postponed-model-imports.size}}

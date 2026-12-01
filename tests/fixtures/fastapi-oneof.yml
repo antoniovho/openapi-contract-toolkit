@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: Native oneOf regression
+  version: 1.0.0
+paths:
+  /choices:
+    post:
+      tags: [Choices]
+      operationId: createChoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChoiceEnvelope'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChoiceEnvelope'
+    patch:
+      tags: [Choices]
+      operationId: patchChoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchChoice'
+      responses:
+        '200':
+          description: Fields explicitly supplied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchPresence'
+components:
+  schemas:
+    ChoiceEnvelope:
+      type: object
+      required: [choice, displayName]
+      properties:
+        choice:
+          $ref: '#/components/schemas/TargetChoice'
+        displayName:
+          type: string
+    TargetChoice:
+      oneOf:
+        - $ref: '#/components/schemas/HttpTarget'
+        - $ref: '#/components/schemas/ModelTarget'
+      discriminator:
+        propertyName: kind
+        mapping:
+          HTTP: '#/components/schemas/HttpTarget'
+          MODEL: '#/components/schemas/ModelTarget'
+    HttpTarget:
+      type: object
+      required: [kind, profileName]
+      properties:
+        kind:
+          type: string
+          enum: [HTTP]
+        profileName:
+          type: string
+    ModelTarget:
+      type: object
+      required: [kind, model]
+      properties:
+        kind:
+          type: string
+          enum: [MODEL]
+        model:
+          type: string
+        label:
+          type: string
+          nullable: true
+    PatchChoice:
+      type: object
+      properties:
+        label:
+          type: string
+        description:
+          type: string
+          nullable: true
+    PatchPresence:
+      type: object
+      required: [fields]
+      properties:
+        fields:
+          type: array
+          items:
+            type: string
+    AmbiguousChoice:
+      oneOf:
+        - $ref: '#/components/schemas/TextValue'
+        - $ref: '#/components/schemas/OtherTextValue'
+    TextValue:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: string
+    OtherTextValue:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: string
+    ScalarChoice:
+      oneOf:
+        - type: string
+        - type: integer
+        - type: boolean
+        - type: array
+          items:
+            type: string
+    NullableChoice:
+      nullable: true
+      oneOf:
+        - $ref: '#/components/schemas/HttpTarget'
+        - $ref: '#/components/schemas/ModelTarget'
+    RecursiveChoice:
+      oneOf:
+        - $ref: '#/components/schemas/LeafNode'
+        - $ref: '#/components/schemas/BranchNode'
+      discriminator:
+        propertyName: kind
+        mapping:
+          LEAF: '#/components/schemas/LeafNode'
+          BRANCH: '#/components/schemas/BranchNode'
+    LeafNode:
+      type: object
+      required: [kind, value]
+      properties:
+        kind:
+          type: string
+          enum: [LEAF]
+        value:
+          type: string
+    BranchNode:
+      type: object
+      required: [kind, child]
+      properties:
+        kind:
+          type: string
+          enum: [BRANCH]
+        child:
+          $ref: '#/components/schemas/RecursiveChoice'
