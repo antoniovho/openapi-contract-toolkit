@@ -149,6 +149,15 @@ los cuerpos JSON. También declara en el decorador de FastAPI el código de la
 respuesta primaria `2xx` del contrato, evitando que respuestas `201` o `202`
 se envíen erróneamente como `200`.
 
+Los cuerpos binarios declarados con `format: binary` se entregan a los métodos
+del controlador como `bytes`, sin decodificación JSON. El endpoint generado
+acepta únicamente los media types declarados por el contrato (incluidos
+parámetros como `charset`) y devuelve `415` si falta o no se admite
+`Content-Type`. Las respuestas binarias se envían como bytes sin serializar y
+con el media type declarado; el OpenAPI generado en runtime anuncia ese mismo
+tipo de contenido. Las operaciones JSON conservan su validación y
+serialización actuales.
+
 Para este perfil, la primera respuesta declarada en `responses` debe ser la
 respuesta primaria de éxito (`2xx`): el generador utiliza su código como
 `status_code`. Las respuestas de error deben declararse después. Aunque los
@@ -227,7 +236,8 @@ OPENAPI_GENERATOR_JAR=/ruta/openapi-generator-cli-7.27.0.jar \
 
 Verifican modelos y routers FastAPI generados: JSON `oneOf`, aliases,
 discriminadores, rechazo de variantes inválidas o ambiguas, tipos escalares,
-`null`, asignación validada y presencia de campos PATCH.
+`null`, asignación validada, presencia de campos PATCH y transporte binario:
+bytes exactos, media types, rechazo `415` y comportamiento JSON no afectado.
 
 Cada Release publica un wheel, un sdist y `SHA256SUMS`. Los proyectos
 consumidores deben fijar una URL de wheel de Release concreta, actualizar el
