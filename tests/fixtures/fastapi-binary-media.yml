@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Binary media type regression
+  version: 1.0.0
+paths:
+  /records:
+    post:
+      tags: [Records]
+      operationId: createRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Record'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+  /records/imports:
+    post:
+      tags: [Records]
+      operationId: importRecords
+      requestBody:
+        required: true
+        content:
+          application/x-ndjson:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Imported
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportSummary'
+        '415':
+          description: Unsupported media type
+  /records/exports:
+    get:
+      tags: [Records]
+      operationId: exportRecords
+      responses:
+        '200':
+          description: Exported
+          content:
+            application/x-ndjson:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Export failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportSummary'
+components:
+  schemas:
+    Record:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    ImportSummary:
+      type: object
+      required: [byteCount, mediaType]
+      properties:
+        byteCount:
+          type: integer
+        mediaType:
+          type: string
