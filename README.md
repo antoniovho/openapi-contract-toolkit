@@ -28,7 +28,7 @@ el hash del wheel en `uv.lock`.
 ```toml
 [project.optional-dependencies]
 dev = [
-  "openapi-contract-toolkit @ https://github.com/antoniovho/openapi-contract-toolkit/releases/download/v0.3.0/openapi_contract_toolkit-0.3.0-py3-none-any.whl",
+  "openapi-contract-toolkit @ https://github.com/antoniovho/openapi-contract-toolkit/releases/download/v0.3.1/openapi_contract_toolkit-0.3.1-py3-none-any.whl",
 ]
 ```
 
@@ -199,8 +199,7 @@ uv run generate-source --rest-server --api test-service-server --dry-run
 ## Versiones Del Generador
 
 `generator-command` fija el wrapper de Node y `generator-version` fija la
-versión del motor de OpenAPI Generator. El toolkit exporta ese valor como
-`OPENAPI_GENERATOR_VERSION` antes de ejecutar el wrapper:
+versión del motor de OpenAPI Generator:
 
 ```toml
 [tool.openapi-contracts]
@@ -208,11 +207,19 @@ generator-command = "npx --yes @openapitools/openapi-generator-cli@2.41.0"
 generator-version = "7.27.0"
 ```
 
-Mantén estos valores en control de versiones y no declares una versión distinta
-en `openapitools.json`. `OPENAPI_GENERATOR_CMD` y
+El wrapper ignora las variables de entorno y solo lee `generator-cli.version`
+de su fichero de configuración. Por eso, cuando el comando es el wrapper, el
+toolkit escribe un `openapitools.json` temporal con esa versión y lo pasa con
+`--openapitools`. Conserva el resto de ajustes del `openapitools.json` del
+proyecto, si existe (por ejemplo `storageDir`), pero nunca lo modifica ni lo
+crea, y su `generator-cli.version` deja de tener efecto.
+
+Mantén estos valores en control de versiones. `OPENAPI_GENERATOR_CMD` y
 `OPENAPI_GENERATOR_VERSION` permiten overrides temporales para diagnóstico o
 CI; las variables de entorno tienen prioridad sobre la configuración del
-proyecto.
+proyecto. Los comandos que no son el wrapper, como
+`java -jar openapi-generator-cli-7.27.0.jar`, o que ya pasan `--openapitools`,
+se ejecutan sin cambios y eligen su propia versión.
 
 ## Desarrollo Del Toolkit
 
