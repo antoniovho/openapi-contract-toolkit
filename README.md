@@ -28,7 +28,7 @@ el hash del wheel en `uv.lock`.
 ```toml
 [project.optional-dependencies]
 dev = [
-  "openapi-contract-toolkit @ https://github.com/antoniovho/openapi-contract-toolkit/releases/download/v0.2.0/openapi_contract_toolkit-0.2.0-py3-none-any.whl",
+  "openapi-contract-toolkit @ https://github.com/antoniovho/openapi-contract-toolkit/releases/download/v0.3.0/openapi_contract_toolkit-0.3.0-py3-none-any.whl",
 ]
 ```
 
