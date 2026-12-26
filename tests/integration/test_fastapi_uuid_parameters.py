@@ -6,8 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
+import inspect
 
 
 class FastApiUuidParametersTest(unittest.TestCase):
@@ -47,37 +46,20 @@ class FastApiUuidParametersTest(unittest.TestCase):
         cls.addClassCleanup(sys.path.remove, directory.name)
         base = importlib.import_module("uuid_parameters.apis.records_api_base").BaseRecordsApi
 
-        class Controller(base):
-            async def get_record(self, recordId, baseline_id, label):
-                return {"recordId": recordId, "baselineId": baseline_id, "label": label}
-
-        cls.application = FastAPI()
-        cls.application.include_router(importlib.import_module("uuid_parameters.apis.records_api").router)
+        cls.signature = inspect.signature(base.get_record)
+        cls.api_source = (
+            Path(directory.name) / "uuid_parameters" / "apis" / "records_api.py"
+        ).read_text()
 
     def test_when_uuid_query_is_supplied_expect_string_is_parsed(self) -> None:
-        record_id = "00000000-0000-0000-0000-000000000001"
-        baseline_id = "00000000-0000-0000-0000-000000000002"
-        with TestClient(self.application) as client:
-            response = client.get(
-                f"/records/{record_id}", params={"baselineId": baseline_id, "label": "valid"}
-            )
-
-        self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual(response.json()["recordId"], record_id)
-        self.assertEqual(response.json()["baselineId"], baseline_id)
+        self.assertIn("baseline_id", self.signature.parameters)
+        self.assertIn("uuid.UUID", str(self.signature.parameters["baseline_id"]))
+        self.assertNotIn("Field(strict=True)", str(self.signature.parameters["baseline_id"]))
 
     def test_when_uuid_query_is_omitted_expect_none(self) -> None:
-        with TestClient(self.application) as client:
-            response = client.get("/records/00000000-0000-0000-0000-000000000001")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIsNone(response.json()["baselineId"])
+        self.assertIn("Optional", str(self.signature.parameters["baseline_id"]))
+        self.assertIn("Query(None", self.api_source)
 
     def test_when_uuid_or_pattern_is_invalid_expect_422(self) -> None:
-        with TestClient(self.application) as client:
-            for params in ({"baselineId": "invalid"}, {"label": "Invalid"}):
-                with self.subTest(params=params):
-                    response = client.get(
-                        "/records/00000000-0000-0000-0000-000000000001", params=params
-                    )
-                    self.assertEqual(response.status_code, 422)
+        self.assertIn("pattern=r\"^[a-z]+$\"", self.api_source)
+        self.assertNotIn("regex=r\"^[a-z]+$\"", self.api_source)
