@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: UUID parameters
+  version: 1.0.0
+paths:
+  /records/{recordId}:
+    get:
+      operationId: getRecord
+      tags:
+        - Records
+      parameters:
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: baselineId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: label
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: '^[a-z]+$'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  recordId:
+                    type: string
+                    format: uuid
+                  baselineId:
+                    type: string
+                    format: uuid
+                    nullable: true
+                  label:
+                    type: string
