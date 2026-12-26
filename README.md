@@ -245,7 +245,15 @@ Verifican modelos y routers FastAPI generados: JSON `oneOf`, aliases,
 discriminadores, rechazo de variantes inválidas o ambiguas, tipos escalares,
 `null`, asignación validada, presencia de campos PATCH y transporte binario:
 bytes exactos, media types, rechazo `415` y comportamiento JSON no afectado.
+También verifican por HTTP UUID válidos, omitidos e inválidos y patrones de
+query parameters, además de la omisión de propiedades opcionales no-nullable
+sin perder los `null` permitidos o requeridos en modelos anidados.
+CI ejecuta estas regresiones en Python 3.12 y 3.14.
 
 Cada Release publica un wheel, un sdist y `SHA256SUMS`. Los proyectos
 consumidores deben fijar una URL de wheel de Release concreta, actualizar el
 lockfile y revisar el cambio de versión deliberadamente.
+Durante la revisión de una corrección aún no publicada, se puede fijar una
+dependencia Git a su SHA completo y versionar el lockfile. La generación acepta
+el contrato local si coincide con el SHA-256 configurado; no requiere descargar
+una release mediante `contract-sync`.
