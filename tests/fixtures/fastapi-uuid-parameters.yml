@@ -33,15 +33,34 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: false
-                properties:
-                  recordId:
-                    type: string
-                    format: uuid
-                  baselineId:
-                    type: string
-                    format: uuid
-                    nullable: true
-                  label:
-                    type: string
+                $ref: '#/components/schemas/WireRecord'
+components:
+  schemas:
+    WireRecord:
+      type: object
+      additionalProperties: false
+      required: [recordId, score, details]
+      properties:
+        recordId:
+          type: string
+          format: uuid
+        baselineId:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+        score:
+          type: number
+          nullable: true
+        details:
+          $ref: '#/components/schemas/WireDetails'
+    WireDetails:
+      type: object
+      properties:
+        optionalId:
+          type: string
+          format: uuid
+        note:
+          type: string
+          nullable: true
