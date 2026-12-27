@@ -23,6 +23,9 @@ from fastapi import (  # noqa: F401
     status,
 )
 from {{modelPackage}}.extra_models import TokenModel  # noqa: F401
+from pydantic import Field
+from typing import Optional
+from typing_extensions import Annotated
 {{#imports}}
 {{import}}
 {{/imports}}
